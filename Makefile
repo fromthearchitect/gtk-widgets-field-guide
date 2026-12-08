@@ -56,17 +56,26 @@ GUI_FLAGS := \
 	-v $(XDG_RUNTIME_DIR)/bus:$(XDG_RUNTIME_DIR)/bus \
 	-v $(XDG_RUNTIME_DIR)/at-spi:$(XDG_RUNTIME_DIR)/at-spi
 
+# Git identity and signing for `shell` and `claude`, as VS Code provides them:
+# the host's SSH agent and git config, each only if the host has one. They
+# need GUI_FLAGS' label=disable, since confined containers may not read files
+# from $HOME or connect to the agent's socket.
+GIT_FLAGS := \
+	$(if $(wildcard $(SSH_AUTH_SOCK)),-v $(SSH_AUTH_SOCK):/tmp/ssh-agent.sock -e SSH_AUTH_SOCK=/tmp/ssh-agent.sock) \
+	$(if $(wildcard $(HOME)/.gitconfig),-v $(HOME)/.gitconfig:/home/vscode/.gitconfig:ro) \
+	$(if $(wildcard $(HOME)/.config/git),-v $(HOME)/.config/git:/home/vscode/.config/git:ro)
+
 .PHONY: image shell run check claude
 
 image:
 	podman build -t $(IMAGE) -f .devcontainer/Containerfile .devcontainer
 
 shell:
-	$(PODMAN_RUN) $(GUI_FLAGS) $(IMAGE) bash
+	$(PODMAN_RUN) $(GUI_FLAGS) $(GIT_FLAGS) $(IMAGE) bash
 
 # With the host session, so Claude Code can run the examples it builds.
 claude:
-	$(PODMAN_RUN) $(GUI_FLAGS) $(IMAGE) claude
+	$(PODMAN_RUN) $(GUI_FLAGS) $(GIT_FLAGS) $(IMAGE) claude
 
 run:
 	@[ -n "$(POST)" ] || { echo 'usage: make run POST=<folder or prefix>; posts: $(POSTS)' >&2; exit 2; }

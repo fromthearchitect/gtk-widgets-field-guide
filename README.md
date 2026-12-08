@@ -68,6 +68,8 @@ GSettings uses the keyfile backend (`~/.config/glib-2.0/settings/keyfile` in the
 
 Claude Code is in the image with its auto-updater off; rebuild the image without the cache (`podman build --no-cache`, or **Rebuild Without Cache** in VS Code) for a newer release, or set `CLAUDE_CODE_VERSION` in the Containerfile to pin one. Its settings and sign-in live in the `gtk-field-guide-claude` volume, so sign in once inside. You don't need it to build or run the examples.
 
+Git in the container uses your host's identity. VS Code copies in `~/.gitconfig` and forwards your SSH agent. `make shell` and `make claude` mount `~/.gitconfig`, `~/.config/git` and the agent at `$SSH_AUTH_SOCK` instead, each only if you have it. So if you sign commits with an SSH key, signing works in the container too.
+
 ### Known limitations
 
 - **SELinux.** Containers that use the display run with `--security-opt label=disable`. Confined containers run as `container_t`, and SELinux won't let `container_t` connect to the Wayland socket (`user_tmp_t`) or the session bus (`session_dbusd_tmp_t`). No stock container type grants only that access. Relabelling the sockets with `:z` would change the labels on live host session sockets, and a custom policy module would need root to install on every host. The container still runs rootless, in a user namespace, with Podman's default capabilities and seccomp filter. It gets only the sockets listed in `devcontainer.json`, not all of `$XDG_RUNTIME_DIR`. `make check` doesn't need the display, so it runs fully confined.
