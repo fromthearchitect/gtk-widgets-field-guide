@@ -49,7 +49,10 @@
         "source=gtk-field-guide-cargo-target,target=/home/vscode/.cache/cargo-target,type=volume",
         // The host's gh token sits in its keyring, out of reach. Run `gh auth login` once
         // inside; the volume keeps it across rebuilds.
-        "source=gtk-field-guide-gh,target=/home/vscode/.config/gh,type=volume"
+        "source=gtk-field-guide-gh,target=/home/vscode/.config/gh,type=volume",
+        // Claude Code's settings, sign-in and memory (CLAUDE_CONFIG_DIR in the
+        // Containerfile). Sign in once inside: the host's ~/.claude isn't shared.
+        "source=gtk-field-guide-claude,target=/home/vscode/.claude,type=volume"
     ],
 
     "customizations": {

@@ -5,6 +5,7 @@
 #   make shell               interactive shell, with the host display and session bus
 #   make run POST=03         build one post's example and open it on the host desktop
 #   make check               rustfmt and clippy across every post
+#   make claude              Claude Code in the container, at the repo root
 #
 # POST is a folder name or any unique prefix of one: 03, 03-first-factory.
 #
@@ -32,6 +33,7 @@ PODMAN_RUN := podman run --rm -i $(TTY) \
 	-v gtk-field-guide-cargo-git:/home/vscode/.cargo/git \
 	-v gtk-field-guide-cargo-target:/home/vscode/.cache/cargo-target \
 	-v gtk-field-guide-gh:/home/vscode/.config/gh \
+	-v gtk-field-guide-claude:/home/vscode/.claude \
 	$(PODMAN_FLAGS)
 
 # The host session: Wayland socket, session bus and accessibility bus mounted at
@@ -54,13 +56,17 @@ GUI_FLAGS := \
 	-v $(XDG_RUNTIME_DIR)/bus:$(XDG_RUNTIME_DIR)/bus \
 	-v $(XDG_RUNTIME_DIR)/at-spi:$(XDG_RUNTIME_DIR)/at-spi
 
-.PHONY: image shell run check
+.PHONY: image shell run check claude
 
 image:
 	podman build -t $(IMAGE) -f .devcontainer/Containerfile .devcontainer
 
 shell:
 	$(PODMAN_RUN) $(GUI_FLAGS) $(IMAGE) bash
+
+# With the host session, so Claude Code can run the examples it builds.
+claude:
+	$(PODMAN_RUN) $(GUI_FLAGS) $(IMAGE) claude
 
 run:
 	@[ -n "$(POST)" ] || { echo 'usage: make run POST=<folder or prefix>; posts: $(POSTS)' >&2; exit 2; }
