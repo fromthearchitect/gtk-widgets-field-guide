@@ -30,7 +30,7 @@ Or use the dev container below, which has both.
 
 ## Dev container
 
-`.devcontainer/` holds a Fedora 44 image with the native GNOME 50 toolchain: GTK 4.22, libadwaita 1.9, rustup-managed stable Rust (with rustfmt, clippy and rust-analyzer) and lldb. One container serves every post. Each example opens in a window on your desktop.
+`.devcontainer/` holds a Fedora 44 image with the native GNOME 50 toolchain: GTK 4.22, libadwaita 1.9, rustup-managed stable Rust (with rustfmt, clippy and rust-analyzer), lldb and Claude Code. One container serves every post. Each example opens in a window on your desktop.
 
 ### Prerequisites
 
@@ -49,6 +49,7 @@ make image            # build the image
 make shell            # a shell in the container, with your display and session bus
 make run POST=03      # build one post's example and open it on your desktop
 make check            # rustfmt and clippy across every post
+make claude           # Claude Code in the container, with your display and session bus
 ```
 
 `POST` takes a folder name or any unique prefix of one.
@@ -65,6 +66,10 @@ cargo run
 Every post shares one Cargo target directory (`CARGO_TARGET_DIR`, in the `gtk-field-guide-cargo-target` volume). The GTK bindings compile once and later posts reuse them, as long as their `Cargo.lock` files resolve the same versions. Nothing is written to a `target/` inside the post folders. Binaries end up under `$CARGO_TARGET_DIR/debug/`.
 
 GSettings uses the keyfile backend (`~/.config/glib-2.0/settings/keyfile` in the container). This keeps the examples' settings out of your host's dconf database.
+
+Claude Code is in the image with its auto-updater off; rebuild the image without the cache (`podman build --no-cache`, or **Rebuild Without Cache** in VS Code) for a newer release, or set `CLAUDE_CODE_VERSION` in the Containerfile to pin one. Its settings and sign-in live in the `gtk-field-guide-claude` volume, so sign in once inside. You don't need it to build or run the examples.
+
+Git in the container uses your host's identity. VS Code copies in `~/.gitconfig` and forwards your SSH agent. `make shell` and `make claude` mount `~/.gitconfig`, `~/.config/git` and the agent at `$SSH_AUTH_SOCK` instead, each only if you have it. So if you sign commits with an SSH key, signing works in the container too.
 
 ### Known limitations
 
