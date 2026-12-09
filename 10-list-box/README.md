@@ -66,9 +66,10 @@ The sidebar: the library's places, then the trips sorted by name under a
 
 ![The sidebar with All photos, Favourites and six trips under a Trips heading, Christmas selected](screenshots/sidebar.png)
 
-The preferences page: two boxed lists of action rows, then the button rows:
+The preferences dialog, open over the sidebar: two boxed lists of action
+rows, then the button rows:
 
-![The preferences page with Sidebar and Import groups and the Reset to defaults and Remove empty trips buttons](screenshots/preferences.png)
+![The Preferences dialog over the main window, with Sidebar and Import groups and the Reset to defaults and Remove empty trips buttons](screenshots/preferences.png)
 
 ## Build and run
 
