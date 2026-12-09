@@ -21,7 +21,7 @@ pub fn factory() -> gtk::SignalListItemFactory {
             .xalign(0.0)
             .ellipsize(pango::EllipsizeMode::End)
             .build();
-        detail.add_css_class("dim-label");
+        detail.add_css_class("dimmed");
         detail.add_css_class("caption");
 
         let text = gtk::Box::builder()
@@ -32,7 +32,7 @@ pub fn factory() -> gtk::SignalListItemFactory {
         text.append(&detail);
 
         let size = gtk::Label::new(None);
-        size.add_css_class("dim-label");
+        size.add_css_class("dimmed");
         size.add_css_class("numeric");
 
         let content = gtk::Box::builder()

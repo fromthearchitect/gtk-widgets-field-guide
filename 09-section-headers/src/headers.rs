@@ -54,7 +54,7 @@ fn factory(
         let label = gtk::Label::builder().xalign(0.0).hexpand(true).build();
         label.add_css_class("heading");
         let count = gtk::Label::new(None);
-        count.add_css_class("dim-label");
+        count.add_css_class("dimmed");
         count.add_css_class("numeric");
 
         let content = gtk::Box::builder()
