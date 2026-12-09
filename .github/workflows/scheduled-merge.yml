@@ -1,0 +1,60 @@
+name: Scheduled merge
+
+# Merges open pull requests on the date their description gives, so a
+# post's companion code goes live with the post. A pull request opts in
+# with a line in its description:
+#
+#   merge-on: 2026-12-15
+#
+# The date is a Sydney date, like the blog's bare `date:` front matter.
+#
+# Timing: the blog's scheduled rebuild runs at 23:30 UTC and publishes
+# posts dated that Sydney morning. This runs an hour earlier, at 22:30 UTC
+# (09:30 AEDT, 08:30 AEST), so the code is on `main` before the post
+# appears even if GitHub starts the run late. At 22:30 UTC it is already
+# the post's date in Sydney in both summer and winter time.
+#
+# Draft pull requests are skipped, so marking one as a draft holds it. A
+# merge that fails, for example on a conflict, leaves a comment on the pull
+# request and is tried again the next day. A date in the past is merged at
+# the next run.
+
+on:
+  schedule:
+    - cron: '30 22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Merge pull requests whose date has arrived
+        run: |
+          today=$(TZ=Australia/Sydney date +%F)
+          echo "Today in Sydney: $today"
+          gh pr list --state open --json number,headRefName,body,isDraft \
+            --jq '.[] | select(.isDraft | not)
+                  | [.number, .headRefName,
+                     ((.body // "") | capture("(?m)^merge-on:\\s*(?<d>\\d{4}-\\d{2}-\\d{2})").d // "")]
+                  | @tsv' |
+          while IFS=$'\t' read -r pr branch date; do
+            [ -n "$date" ] || continue
+            if [[ "$date" > "$today" ]]; then
+              echo "#$pr waits for $date"
+              continue
+            fi
+            echo "#$pr is due ($date), merging"
+            if gh pr merge "$pr" --merge; then
+              gh pr comment "$pr" --body "Merged on schedule (merge-on: $date)."
+              gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$branch" || echo "Couldn't delete $branch"
+            else
+              gh pr comment "$pr" --body "The scheduled merge for $date failed. It will be tried again tomorrow; it may need a hand."
+            fi
+          done
