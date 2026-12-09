@@ -77,6 +77,14 @@ Git in the container uses your host's identity. VS Code copies in `~/.gitconfig`
 - **GPU.** The container passes `/dev/dri` through, and Mesa's drivers in the image cover AMD, Intel and nouveau. With the proprietary NVIDIA driver, Mesa can't use the GPU, so GTK renders in software. You'll see `MESA-EGL: warning: egl: failed to create dri2 screen` at startup. It works, just more slowly. To use the GPU, install nvidia-container-toolkit on the host and run `sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml`. Then add `--device=nvidia.com/gpu=all` to `runArgs`, or run `make run POST=... PODMAN_FLAGS=--device=nvidia.com/gpu=all`.
 - **X11.** There is no X11 fallback. GTK uses Wayland, and passing Xwayland through would also need its auth cookie, which has a random filename.
 
+## Release timing
+
+Each post's code is merged to `main` on the morning the post is published,
+an hour before it appears. The post's pull request carries a
+`merge-on: YYYY-MM-DD` line in its description, and the
+[scheduled merge](.github/workflows/scheduled-merge.yml) workflow merges it
+on that date.
+
 ## Series
 
 This is part of **A Field Guide to GTK Widgets** on [fromthearchitect.dev](https://fromthearchitect.dev).
