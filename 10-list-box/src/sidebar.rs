@@ -76,7 +76,7 @@ pub fn build(
                 .margin_bottom(6)
                 .build();
             heading.add_css_class("heading");
-            heading.add_css_class("dim-label");
+            heading.add_css_class("dimmed");
             row.set_header(Some(&heading));
         }
     });
@@ -94,7 +94,7 @@ fn row(place: &Place, show_counts: &gtk::Switch) -> gtk::Box {
         .hexpand(true)
         .build();
     let count = gtk::Label::new(None);
-    count.add_css_class("dim-label");
+    count.add_css_class("dimmed");
     count.add_css_class("numeric");
 
     place
