@@ -48,6 +48,27 @@ share the same model stack and both draw the headers.
   search and the Add button
 - `main.rs`: app bootstrap only
 
+## Screenshots
+
+The list, grouped by year:
+
+![The list grouped by year, with 2026 and 2025 headers and their photo counts](screenshots/list-by-year.png)
+
+The table, sorted by Size. The photos re-sort inside each year, and no photo
+leaves its section:
+
+![The table sorted by Size, smallest first within each year](screenshots/table-by-size.png)
+
+The table, sorted by Name, Z to A. The IMG files come before the DSCF files,
+still within each year:
+
+![The table sorted by Name descending, within each year](screenshots/table-by-name-desc.png)
+
+Grouped by trip, after one Add photo. The new photo makes an "Inbox, 2026"
+section:
+
+![The list grouped by trip, with a new Inbox, 2026 section holding one photo](screenshots/trip-after-add.png)
+
 ## Build and run
 
 ```bash
