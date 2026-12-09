@@ -70,10 +70,11 @@ fn factory(
 
         title(gtk::ListHeader::this_expression("item")).bind(&label, "label", Some(header));
 
-        // `n-items` is `end - start`, and it changes under a bound header:
-        // filter the list or add a photo and the count follows, with no
-        // rebind. The header is only rebound when its section's first item
-        // changes.
+        // `n-items` is `end - start`, and it's a property, so a label bound
+        // to it stays right whatever happens to the section. Don't count on
+        // the header staying bound, though: on GTK 4.22, adding or removing
+        // items in a section rebinds its header even when the first item
+        // hasn't changed.
         gtk::ListHeader::this_expression("n-items")
             .chain_closure::<String>(glib::closure!(|_: Option<glib::Object>, n: u32| {
                 match n {
