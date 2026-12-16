@@ -33,6 +33,13 @@ FROM registry.fedoraproject.org/fedora:44
 #   - Tools: git and gh for the PR workflow, sudo for ad-hoc installs.
 #   - Build: gcc and pkgconf are what the -sys crates need to link GTK.
 #   - Debugging: lldb for CodeLLDB (rust-lldb pretty-printers come with rustup).
+#   - Terminal editing: Neovim (set up for LazyVim) with ripgrep, fd and fzf
+#     for its pickers, lazygit for its git UI, the tree-sitter CLI so
+#     nvim-treesitter can compile parsers (gcc is already here), wl-clipboard
+#     so yanks reach the host clipboard over the Wayland socket, and unzip and
+#     gzip for Mason, LazyVim's tool installer, to unpack codelldb and stylua.
+#     rust-analyzer comes from rustup below, not Mason.
+#   - Terminal workspace: tmux, for `make dev`'s nvim, claude and shell panes.
 #   - Display: fonts and the icon theme so widgets don't render as tofu or
 #     missing-icon squares; Mesa's GL and Vulkan drivers because GTK 4.22
 #     renders with Vulkan by default and falls back to GL, and without either it
@@ -48,6 +55,8 @@ RUN dnf install -y --setopt=install_weak_deps=False --disablerepo=fedora-cisco-o
         gcc pkgconf-pkg-config \
         gtk4-devel libadwaita-devel \
         lldb \
+        neovim ripgrep fd-find fzf lazygit tree-sitter-cli wl-clipboard unzip gzip \
+        tmux \
         adwaita-sans-fonts adwaita-mono-fonts google-noto-emoji-fonts \
         adwaita-icon-theme hicolor-icon-theme \
         mesa-dri-drivers mesa-vulkan-drivers vulkan-loader libglvnd-gles \
@@ -57,8 +66,10 @@ RUN dnf install -y --setopt=install_weak_deps=False --disablerepo=fedora-cisco-o
 # files written in the workspace stay owned by them, and the host's Wayland and
 # D-Bus sockets (mode 0700 under /run/user/1000) accept the connection.
 #
-# The cargo cache and target directories and ~/.claude are created here so the named volumes
-# mounted over them start out owned by vscode rather than root. Likewise
+# The cargo cache and target directories, ~/.claude and Neovim's data and state
+# directories are created here so the named volumes mounted over them start out
+# owned by vscode rather than root. ~/.config/nvim is created for the same
+# reason: the Makefile bind-mounts the host's Neovim config over it. Likewise
 # /run/user/1000: the host's sockets are bind-mounted into it at their host
 # paths, and without this Podman would create it root-owned and 0755, which GLib
 # warns about.
@@ -67,8 +78,9 @@ RUN useradd -m -u 1000 -s /bin/bash vscode \
     && install -d -m 0700 -o vscode -g vscode /run/user/1000 \
     && mkdir -p /home/vscode/.config/gh /home/vscode/.cargo/registry /home/vscode/.cargo/git \
         /home/vscode/.cache/cargo-target /home/vscode/.claude \
+        /home/vscode/.config/nvim /home/vscode/.local/share/nvim /home/vscode/.local/state/nvim \
     && chown -R vscode:vscode /home/vscode/.config /home/vscode/.cargo /home/vscode/.cache \
-        /home/vscode/.claude \
+        /home/vscode/.claude /home/vscode/.local \
     && install -d -o vscode -g vscode /usr/local/rustup
 
 # Rust from rustup rather than Fedora's rust package, which lags stable by a
