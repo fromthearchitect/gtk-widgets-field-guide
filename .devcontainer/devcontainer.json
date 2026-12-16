@@ -52,7 +52,12 @@
         "source=gtk-field-guide-gh,target=/home/vscode/.config/gh,type=volume",
         // Claude Code's settings, sign-in and memory (CLAUDE_CONFIG_DIR in the
         // Containerfile). Sign in once inside: the host's ~/.claude isn't shared.
-        "source=gtk-field-guide-claude,target=/home/vscode/.claude,type=volume"
+        "source=gtk-field-guide-claude,target=/home/vscode/.claude,type=volume",
+        // Neovim's plugins, parsers, undo history and shada, built for this image. The
+        // Makefile also bind-mounts the host's ~/.config/nvim; that mount is left out here
+        // because a bind mount fails when its source is missing.
+        "source=gtk-field-guide-nvim-data,target=/home/vscode/.local/share/nvim,type=volume",
+        "source=gtk-field-guide-nvim-state,target=/home/vscode/.local/state/nvim,type=volume"
     ],
 
     "customizations": {
